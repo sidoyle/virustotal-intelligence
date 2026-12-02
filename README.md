@@ -45,6 +45,8 @@ python3 -m pip install -r requirements.txt
 python3 vt_gui.py
 ```
 
+> **Windows note:** If `python3` is not recognized, use `python` instead (e.g. `python -m pip install -r requirements.txt` and `python vt_gui.py`). On Windows, `python3` is only available if you installed it via the Microsoft Store or set up an alias. Note that `install` is a `pip` command, not a Python script—always run it as `python3 -m pip install -r requirements.txt` (not `python3 install ...`).
+
 ### Configuration
 
 On first run, you'll be prompted to enter your VirusTotal API key. It will be saved to `vt_config.ini` in the application directory.
