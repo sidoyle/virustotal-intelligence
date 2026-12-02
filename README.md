@@ -35,7 +35,7 @@ A modern, dark-themed desktop GUI for querying VirusTotal's threat intelligence 
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/virustotal-intelligence.git
+git clone https://github.com/sidoyle/virustotal-intelligence.git
 cd virustotal-intelligence
 
 # Install dependencies
@@ -126,5 +126,5 @@ This tool is for educational and authorized security testing purposes only. User
 
 ## Support
 
-- Report issues on [GitHub Issues](https://github.com/yourusername/virustotal-intelligence/issues)
+- Report issues on [GitHub Issues](https://github.com/sidoyle/virustotal-intelligence/issues)
 - VirusTotal API documentation: [developers.virustotal.com](https://developers.virustotal.com/)
