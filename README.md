@@ -20,9 +20,8 @@ A modern, dark-themed desktop GUI for querying VirusTotal's threat intelligence 
 
 ## Screenshots
 
-*Overview tab with threat badge and summary cards*
-*Detections tab with color-coded engine results and export*
-*Relations tab showing related objects*
+![Main](images/main.jpg)
+![Detections](images/detections.jpg)
 
 ## Installation
 
