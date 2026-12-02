@@ -39,10 +39,10 @@ git clone https://github.com/sidoyle/virustotal-intelligence.git
 cd virustotal-intelligence
 
 # Install dependencies
-pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
 
 # Run the application
-python vt_gui.py
+python3 vt_gui.py
 ```
 
 ### Configuration
@@ -104,7 +104,7 @@ The application respects these limits. For higher limits, upgrade to a paid Viru
 Create a standalone executable with PyInstaller:
 
 ```bash
-pip install pyinstaller
+python3 -m pip install pyinstaller
 pyinstaller --onefile --windowed --name "VT-Intelligence" --icon=icon.ico vt_gui.py
 ```
 
