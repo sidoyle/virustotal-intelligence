@@ -53,6 +53,12 @@ python3 vt_gui.py
 > sudo apt install python3-tk
 > ```
 
+> **WSL note (Windows Subsystem for Linux):** This is a GUI app and needs a graphical display. If you see `TclError: no display name and no $DISPLAY environment variable`, WSL has no display server configured. Either:
+>
+> - **Run on Windows natively** (recommended): install Python on Windows and run the commands in PowerShell instead of WSL.
+> - **Enable WSLg** (Windows 11): update WSL with `wsl --update` in an elevated PowerShell, then `echo $DISPLAY` inside WSL should show `:0`.
+> - **Windows 10 / WSL1:** install a third-party X server (e.g. VcXsrv or X410) and export `DISPLAY` before running.
+
 ### Configuration
 
 On first run, you'll be prompted to enter your VirusTotal API key. It will be saved to `vt_config.ini` in the application directory.
