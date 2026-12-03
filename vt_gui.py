@@ -80,8 +80,12 @@ class ModernStyle:
         style.configure("TEntry", fieldbackground=INPUT_BG, foreground=TEXT_PRIMARY, borderwidth=1, relief="flat", padding=8)
         style.map("TEntry", bordercolor=[("focus", ACCENT_BLUE), ("!focus", BORDER_COLOR)])
 
-        style.configure("TCombobox", fieldbackground=INPUT_BG, foreground=TEXT_PRIMARY, borderwidth=1, relief="flat", padding=8)
-        style.map("TCombobox", bordercolor=[("focus", ACCENT_BLUE), ("!focus", BORDER_COLOR)])
+        style.configure("TCombobox", fieldbackground=INPUT_BG, background=INPUT_BG, foreground=TEXT_PRIMARY, borderwidth=1, relief="flat", padding=8)
+        style.map("TCombobox",
+            fieldbackground=[("readonly", INPUT_BG), ("disabled", INPUT_BG)],
+            background=[("readonly", INPUT_BG), ("disabled", INPUT_BG)],
+            foreground=[("readonly", TEXT_PRIMARY), ("disabled", TEXT_MUTED)],
+            bordercolor=[("focus", ACCENT_BLUE), ("!focus", BORDER_COLOR)])
 
         style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"), padding=(20, 10), background=BUTTON_BG, foreground="white", borderwidth=0)
         style.map("Primary.TButton", background=[("active", BUTTON_HOVER), ("pressed", "#1f6f2b"), ("disabled", BORDER_COLOR)])
@@ -116,6 +120,10 @@ class VirusTotalGUI:
         self.root.configure(bg=DARK_BG)
 
         ModernStyle.configure_styles()
+        self.root.option_add("*TCombobox*Listbox.background", CARD_BG)
+        self.root.option_add("*TCombobox*Listbox.foreground", TEXT_PRIMARY)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", ACCENT_BLUE)
+        self.root.option_add("*TCombobox*Listbox.selectForeground", "#ffffff")
         self.create_widgets()
         self.client = None
         self.current_result = None
