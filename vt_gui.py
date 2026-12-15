@@ -10,6 +10,7 @@ import csv
 import io
 import os
 import configparser
+import webbrowser
 
 truststore.inject_into_ssl()
 
@@ -97,8 +98,22 @@ class ModernStyle:
         style.map("Danger.TButton", background=[("active", "#f85149"), ("pressed", "#b32d2d")])
 
         style.configure("TNotebook", background=DARK_BG, borderwidth=0)
-        style.configure("TNotebook.Tab", background=CARD_BG, foreground=TEXT_SECONDARY, padding=(20, 10), font=("Segoe UI", 10), borderwidth=1, relief="solid", bordercolor=BORDER_COLOR)
-        style.map("TNotebook.Tab", background=[("selected", CARD_BG), ("active", "#21262d")], foreground=[("selected", ACCENT_BLUE)], bordercolor=[("selected", ACCENT_BLUE)])
+        style.configure(
+            "TNotebook.Tab",
+            background=CARD_BG,
+            foreground=TEXT_SECONDARY,
+            padding=(24, 10),
+            font=("Segoe UI", 10, "bold"),
+            borderwidth=1,
+            relief="solid",
+            bordercolor=BORDER_COLOR,
+        )
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", "#21262d"), ("active", "#1b1f24")],
+            foreground=[("selected", ACCENT_BLUE)],
+            bordercolor=[("selected", ACCENT_BLUE)],
+        )
 
         style.configure("TProgressbar", background=ACCENT_BLUE, troughcolor=CARD_BG, borderwidth=0, thickness=4)
         style.configure("Horizontal.TProgressbar", background=ACCENT_BLUE)
@@ -187,7 +202,7 @@ class VirusTotalGUI:
         card.columnconfigure(1, weight=1)
 
         inner = tk.Frame(card, bg=CARD_BG)
-        inner.pack(fill=tk.X, padx=20, pady=16)
+        inner.pack(fill=tk.X, padx=20, pady=20)
         inner.columnconfigure(1, weight=1)
 
         ttk.Label(inner, text="QUERY", style="Header.TLabel").grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 12))
@@ -281,15 +296,35 @@ class VirusTotalGUI:
         frame.columnconfigure(0, weight=1)
         frame.rowconfigure(1, weight=1)
 
-        header = tk.Frame(frame, bg=DARK_BG)
-        header.grid(row=0, column=0, sticky="ew", padx=8, pady=8)
+        header = tk.Frame(frame, bg=CARD_BG, highlightbackground=BORDER_COLOR, highlightthickness=1)
+        header.grid(row=0, column=0, sticky="ew", padx=8, pady=(8, 4))
         header.columnconfigure(1, weight=1)
 
-        self.threat_badge = tk.Label(header, text="UNKNOWN", bg="#21262d", fg=TEXT_SECONDARY, font=("Segoe UI", 11, "bold"), padx=16, pady=6)
-        self.threat_badge.grid(row=0, column=0, sticky="w")
+        self.threat_badge = tk.Label(
+            header,
+            text="UNKNOWN",
+            bg="#21262d",
+            fg=TEXT_SECONDARY,
+            font=("Segoe UI", 11, "bold"),
+            padx=18,
+            pady=8,
+        )
+        self.threat_badge.configure(highlightbackground=BORDER_COLOR, highlightthickness=1)
+        self.threat_badge.grid(row=0, column=0, sticky="w", padx=(12, 8), pady=8)
 
-        self.object_info = tk.Label(header, text="No data", bg=DARK_BG, fg=TEXT_MUTED, font=("Segoe UI", 9))
-        self.object_info.grid(row=0, column=1, sticky="e")
+        info_actions = tk.Frame(header, bg=CARD_BG)
+        info_actions.grid(row=0, column=1, sticky="e", padx=(8, 12), pady=8)
+
+        self.object_info = tk.Label(info_actions, text="No data", bg=CARD_BG, fg=TEXT_MUTED, font=("Segoe UI", 9))
+        self.object_info.pack(side=tk.LEFT, padx=(0, 8))
+
+        self.open_vt_btn = ttk.Button(
+            info_actions,
+            text="Open in VirusTotal",
+            style="Secondary.TButton",
+            command=self.open_in_virustotal,
+        )
+        self.open_vt_btn.pack(side=tk.LEFT)
 
         self.summary_canvas = tk.Canvas(frame, bg=DARK_BG, highlightthickness=0)
         self.summary_canvas.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 8))
@@ -310,10 +345,19 @@ class VirusTotalGUI:
         frame.columnconfigure(0, weight=1)
         frame.rowconfigure(1, weight=1)
 
-        header = tk.Frame(frame, bg=DARK_BG)
-        header.grid(row=0, column=0, sticky="ew", padx=8, pady=8)
-        ttk.Label(header, text="ENGINE DETECTIONS", style="Header.TLabel").pack(side=tk.LEFT)
-        ttk.Button(header, text="📥 Export CSV", command=self.export_detections_csv, style="Secondary.TButton").pack(side=tk.RIGHT)
+        header = tk.Frame(frame, bg=CARD_BG, highlightbackground=BORDER_COLOR, highlightthickness=1)
+        header.grid(row=0, column=0, sticky="ew", padx=8, pady=(8, 4))
+        header.columnconfigure(0, weight=1)
+
+        ttk.Label(header, text="ENGINE DETECTIONS", style="Header.TLabel").grid(
+            row=0, column=0, sticky="w", padx=12, pady=8
+        )
+        ttk.Button(
+            header,
+            text="📥 Export CSV",
+            command=self.export_detections_csv,
+            style="Secondary.TButton",
+        ).grid(row=0, column=1, sticky="e", padx=12, pady=8)
 
         self.detection_canvas = tk.Canvas(frame, bg=DARK_BG, highlightthickness=0)
         self.detection_canvas.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 8))
@@ -334,15 +378,24 @@ class VirusTotalGUI:
         frame.columnconfigure(0, weight=1)
         frame.rowconfigure(1, weight=1)
 
-        header = tk.Frame(frame, bg=DARK_BG)
-        header.grid(row=0, column=0, sticky="ew", padx=8, pady=8)
-        ttk.Label(header, text="RAW JSON RESPONSE", style="Header.TLabel").pack(side=tk.LEFT)
-        ttk.Button(header, text="📥 Export CSV", command=self.export_raw_csv, style="Secondary.TButton").pack(side=tk.RIGHT)
+        header = tk.Frame(frame, bg=CARD_BG, highlightbackground=BORDER_COLOR, highlightthickness=1)
+        header.grid(row=0, column=0, sticky="ew", padx=8, pady=(8, 4))
+        header.columnconfigure(0, weight=1)
+
+        ttk.Label(header, text="RAW JSON RESPONSE", style="Header.TLabel").grid(
+            row=0, column=0, sticky="w", padx=12, pady=8
+        )
+        ttk.Button(
+            header,
+            text="📥 Export CSV",
+            command=self.export_raw_csv,
+            style="Secondary.TButton",
+        ).grid(row=0, column=1, sticky="e", padx=12, pady=8)
 
         self.details_text = scrolledtext.ScrolledText(
             frame,
             wrap=tk.WORD,
-            font=("JetBrains Mono", 9),
+            font=("JetBrains Mono", 10),
             bg=INPUT_BG,
             fg=TEXT_PRIMARY,
             insertbackground=ACCENT_BLUE,
@@ -362,10 +415,19 @@ class VirusTotalGUI:
         frame.columnconfigure(0, weight=1)
         frame.rowconfigure(1, weight=1)
 
-        header = tk.Frame(frame, bg=DARK_BG)
-        header.grid(row=0, column=0, sticky="ew", padx=8, pady=8)
-        ttk.Label(header, text="RELATED OBJECTS", style="Header.TLabel").pack(side=tk.LEFT)
-        ttk.Button(header, text="📥 Export CSV", command=self.export_relations_csv, style="Secondary.TButton").pack(side=tk.RIGHT)
+        header = tk.Frame(frame, bg=CARD_BG, highlightbackground=BORDER_COLOR, highlightthickness=1)
+        header.grid(row=0, column=0, sticky="ew", padx=8, pady=(8, 4))
+        header.columnconfigure(0, weight=1)
+
+        ttk.Label(header, text="RELATED OBJECTS", style="Header.TLabel").grid(
+            row=0, column=0, sticky="w", padx=12, pady=8
+        )
+        ttk.Button(
+            header,
+            text="📥 Export CSV",
+            command=self.export_relations_csv,
+            style="Secondary.TButton",
+        ).grid(row=0, column=1, sticky="e", padx=12, pady=8)
 
         self.relations_canvas = tk.Canvas(frame, bg=DARK_BG, highlightthickness=0)
         self.relations_canvas.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 8))
@@ -380,13 +442,13 @@ class VirusTotalGUI:
 
     def create_status_bar(self, parent):
         status_frame = tk.Frame(parent, bg=CARD_BG, highlightbackground=BORDER_COLOR, highlightthickness=1)
-        status_frame.grid(row=3, column=0, sticky="ew", pady=(16, 0))
+        status_frame.grid(row=3, column=0, sticky="ew", pady=(20, 0))
         status_frame.columnconfigure(1, weight=1)
 
         inner = tk.Frame(status_frame, bg=CARD_BG)
         inner.pack(fill=tk.X, padx=16, pady=8)
 
-        self.status_icon = tk.Label(inner, text="✓", bg=CARD_BG, fg=ACCENT_GREEN, font=("Segoe UI", 10))
+        self.status_icon = tk.Label(inner, text="●", bg=CARD_BG, fg=ACCENT_GREEN, font=("Segoe UI", 10))
         self.status_icon.pack(side=tk.LEFT, padx=(0, 8))
 
         self.status_var = tk.StringVar(value="Ready to query")
@@ -496,6 +558,35 @@ class VirusTotalGUI:
         self.build_detection_list(obj)
         self.build_details_json(obj)
         self.build_relations(obj)
+
+    def open_in_virustotal(self):
+        """Open the current IOC in the VirusTotal web UI."""
+        obj = self.current_result
+        if not obj:
+            self.show_toast("No result to open")
+            return
+
+        obj_type = getattr(obj, "type", "") or ""
+        obj_id = getattr(obj, "id", "") or ""
+
+        # Map API object types to web UI URLs
+        if obj_type == "file":
+            url = f"https://www.virustotal.com/gui/file/{obj_id}"
+        elif obj_type == "ip_address":
+            url = f"https://www.virustotal.com/gui/ip-address/{obj_id}"
+        elif obj_type == "domain":
+            url = f"https://www.virustotal.com/gui/domain/{obj_id}"
+        elif obj_type == "url":
+            # VT API returns URL objects with an encoded id; the same id is used in the GUI
+            url = f"https://www.virustotal.com/gui/url/{obj_id}"
+        else:
+            self.show_toast(f"Cannot build URL for type: {obj_type}")
+            return
+
+        try:
+            webbrowser.open(url)
+        except Exception as e:
+            self.show_toast(f"Failed to open in browser: {e}")
 
     def build_summary_cards(self, obj):
         cards_data = []
