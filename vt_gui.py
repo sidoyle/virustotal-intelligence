@@ -17,9 +17,6 @@ truststore.inject_into_ssl()
 
 APP_VERSION = "0.1.0"
 
-# Theme configuration
-THEME = "dark"  # "dark" or "light"
-
 
 def load_api_key():
     key = os.environ.get("VT_API_KEY")
@@ -63,14 +60,6 @@ BUTTON_BG = "#238636"
 BUTTON_HOVER = "#2ea043"
 BUTTON_DANGER = "#da3633"
 
-LIGHT_BG = "#f5f5f5"
-LIGHT_CARD_BG = "#ffffff"
-LIGHT_BORDER_COLOR = "#d0d7de"
-LIGHT_TEXT_PRIMARY = "#24292f"
-LIGHT_TEXT_SECONDARY = "#57606a"
-LIGHT_TEXT_MUTED = "#6e7781"
-LIGHT_INPUT_BG = "#ffffff"
-
 
 class ModernStyle:
     @staticmethod
@@ -78,46 +67,29 @@ class ModernStyle:
         style = ttk.Style()
         style.theme_use("clam")
 
-        if THEME == "light":
-            bg = LIGHT_BG
-            card_bg = LIGHT_CARD_BG
-            border = LIGHT_BORDER_COLOR
-            text_primary = LIGHT_TEXT_PRIMARY
-            text_secondary = LIGHT_TEXT_SECONDARY
-            text_muted = LIGHT_TEXT_MUTED
-            input_bg = LIGHT_INPUT_BG
-        else:
-            bg = DARK_BG
-            card_bg = CARD_BG
-            border = BORDER_COLOR
-            text_primary = TEXT_PRIMARY
-            text_secondary = TEXT_SECONDARY
-            text_muted = TEXT_MUTED
-            input_bg = INPUT_BG
+        style.configure(".", background=DARK_BG, foreground=TEXT_PRIMARY, font=("Segoe UI", 10))
+        style.configure("TFrame", background=DARK_BG)
+        style.configure("TLabel", background=DARK_BG, foreground=TEXT_PRIMARY)
+        style.configure("TLabelFrame", background=CARD_BG, borderwidth=1, relief="solid")
+        style.configure("TLabelFrame.Label", background=CARD_BG, foreground=ACCENT_BLUE, font=("Segoe UI", 10, "bold"))
 
-        style.configure(".", background=bg, foreground=text_primary, font=("Segoe UI", 10))
-        style.configure("TFrame", background=bg)
-        style.configure("TLabel", background=bg, foreground=text_primary)
-        style.configure("TLabelFrame", background=card_bg, borderwidth=1, relief="solid")
-        style.configure("TLabelFrame.Label", background=card_bg, foreground=ACCENT_BLUE, font=("Segoe UI", 10, "bold"))
-
-        style.configure("Card.TFrame", background=card_bg, borderwidth=1, relief="solid", bordercolor=border)
-        style.configure("Title.TLabel", font=("Segoe UI", 20, "bold"), foreground=text_primary)
-        style.configure("Subtitle.TLabel", font=("Segoe UI", 10), foreground=text_secondary)
+        style.configure("Card.TFrame", background=CARD_BG, borderwidth=1, relief="solid", bordercolor=BORDER_COLOR)
+        style.configure("Title.TLabel", font=("Segoe UI", 20, "bold"), foreground=TEXT_PRIMARY)
+        style.configure("Subtitle.TLabel", font=("Segoe UI", 10), foreground=TEXT_SECONDARY)
         style.configure("Header.TLabel", font=("Segoe UI", 11, "bold"), foreground=ACCENT_BLUE)
         style.configure("Stat.TLabel", font=("JetBrains Mono", 10), foreground=TEXT_PRIMARY)
         style.configure("StatValue.TLabel", font=("JetBrains Mono", 14, "bold"), foreground=ACCENT_BLUE)
-        style.configure("Muted.TLabel", foreground=text_muted)
+        style.configure("Muted.TLabel", foreground=TEXT_MUTED)
 
-        style.configure("TEntry", fieldbackground=input_bg, foreground=text_primary, borderwidth=1, relief="flat", padding=8)
-        style.map("TEntry", bordercolor=[("focus", ACCENT_BLUE), ("!focus", border)])
+        style.configure("TEntry", fieldbackground=INPUT_BG, foreground=TEXT_PRIMARY, borderwidth=1, relief="flat", padding=8)
+        style.map("TEntry", bordercolor=[("focus", ACCENT_BLUE), ("!focus", BORDER_COLOR)])
 
-        style.configure("TCombobox", fieldbackground=input_bg, background=input_bg, foreground=text_primary, borderwidth=1, relief="flat", padding=8)
+        style.configure("TCombobox", fieldbackground=INPUT_BG, background=INPUT_BG, foreground=TEXT_PRIMARY, borderwidth=1, relief="flat", padding=8)
         style.map("TCombobox",
-            fieldbackground=[("readonly", input_bg), ("disabled", input_bg)],
-            background=[("readonly", input_bg), ("disabled", input_bg)],
-            foreground=[("readonly", text_primary), ("disabled", text_muted)],
-            bordercolor=[("focus", ACCENT_BLUE), ("!focus", border)])
+            fieldbackground=[("readonly", INPUT_BG), ("disabled", INPUT_BG)],
+            background=[("readonly", INPUT_BG), ("disabled", INPUT_BG)],
+            foreground=[("readonly", TEXT_PRIMARY), ("disabled", TEXT_MUTED)],
+            bordercolor=[("focus", ACCENT_BLUE), ("!focus", BORDER_COLOR)])
 
         style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"), padding=(20, 10), background=BUTTON_BG, foreground="white", borderwidth=0)
         style.map("Primary.TButton", background=[("active", BUTTON_HOVER), ("pressed", "#1f6f2b"), ("disabled", BORDER_COLOR)])
@@ -128,7 +100,7 @@ class ModernStyle:
         style.configure("Danger.TButton", font=("Segoe UI", 10), padding=(15, 8), background=BUTTON_DANGER, foreground="white", borderwidth=0)
         style.map("Danger.TButton", background=[("active", "#f85149"), ("pressed", "#b32d2d")])
 
-        style.configure("TNotebook", background=bg, borderwidth=0)
+        style.configure("TNotebook", background=DARK_BG, borderwidth=0)
         style.configure(
             "TNotebook.Tab",
             background=CARD_BG,
@@ -163,7 +135,7 @@ class VirusTotalGUI:
         self.root.title("VirusTotal Intelligence")
         self.root.geometry("1100x800")
         self.root.minsize(900, 650)
-        self.root.configure(bg=DARK_BG if THEME == "dark" else LIGHT_BG)
+        self.root.configure(bg=DARK_BG)
 
         ModernStyle.configure_styles()
         self.root.option_add("*TCombobox*Listbox.background", CARD_BG)
@@ -187,7 +159,6 @@ class VirusTotalGUI:
         settings_menu = tk.Menu(menubar, tearoff=0, bg=CARD_BG, fg=TEXT_PRIMARY, activebackground=ACCENT_BLUE, activeforeground="white")
         settings_menu.add_command(label="Change API Key", command=self.change_api_key)
         settings_menu.add_command(label="Check for Updates", command=self.check_for_updates)
-        settings_menu.add_command(label="Toggle Light/Dark Mode", command=self.toggle_theme)
         settings_menu.add_separator()
         settings_menu.add_command(label="Exit", command=self.root.quit)
         menubar.add_cascade(label="Settings", menu=settings_menu)
@@ -621,17 +592,6 @@ class VirusTotalGUI:
         except Exception as e:
             self.show_toast(f"Failed to open in browser: {e}")
 
-    def toggle_theme(self):
-        """Toggle between light and dark themes and reconfigure styles."""
-        global THEME
-        THEME = "light" if THEME == "dark" else "dark"
-
-        ModernStyle.configure_styles()
-        # Update root background to match theme
-        self.root.configure(bg=DARK_BG if THEME == "dark" else LIGHT_BG)
-
-        # Force a redraw of main containers
-        self.root.update_idletasks()
 
     def check_for_updates(self):
         """Check GitHub for a newer release or tag."""
