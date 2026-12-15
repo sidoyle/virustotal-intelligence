@@ -15,6 +15,9 @@ import webbrowser
 truststore.inject_into_ssl()
 
 
+APP_VERSION = "0.1.0"
+
+
 def load_api_key():
     key = os.environ.get("VT_API_KEY")
     if key:
@@ -155,6 +158,7 @@ class VirusTotalGUI:
         menubar = tk.Menu(self.root, bg=CARD_BG, fg=TEXT_PRIMARY, activebackground=ACCENT_BLUE, activeforeground="white", borderwidth=0)
         settings_menu = tk.Menu(menubar, tearoff=0, bg=CARD_BG, fg=TEXT_PRIMARY, activebackground=ACCENT_BLUE, activeforeground="white")
         settings_menu.add_command(label="Change API Key", command=self.change_api_key)
+        settings_menu.add_command(label="Check for Updates", command=self.check_for_updates)
         settings_menu.add_separator()
         settings_menu.add_command(label="Exit", command=self.root.quit)
         menubar.add_cascade(label="Settings", menu=settings_menu)
@@ -587,6 +591,57 @@ class VirusTotalGUI:
             webbrowser.open(url)
         except Exception as e:
             self.show_toast(f"Failed to open in browser: {e}")
+
+    def check_for_updates(self):
+        """Check GitHub for a newer release or tag."""
+        # Simple HTTP check using urllib to avoid extra dependencies
+        import urllib.request
+        import urllib.error
+        import json as _json
+
+        latest_version = None
+        try:
+            # Try latest release first
+            req = urllib.request.Request(
+                "https://api.github.com/repos/sidoyle/virustotal-intelligence/releases/latest",
+                headers={"Accept": "application/vnd.github+json"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = _json.loads(resp.read().decode("utf-8"))
+                latest_version = data.get("tag_name") or data.get("name")
+        except urllib.error.HTTPError:
+            # Fallback to tags if no releases are defined
+            try:
+                req = urllib.request.Request(
+                    "https://api.github.com/repos/sidoyle/virustotal-intelligence/tags",
+                    headers={"Accept": "application/vnd.github+json"},
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    data = _json.loads(resp.read().decode("utf-8"))
+                    if isinstance(data, list) and data:
+                        latest_version = data[0].get("name")
+            except Exception as e:
+                self.show_toast(f"Update check failed: {e}")
+                return
+        except Exception as e:
+            self.show_toast(f"Update check failed: {e}")
+            return
+
+        if not latest_version:
+            self.show_toast("Could not determine latest version")
+            return
+
+        # Normalize versions (strip leading 'v')
+        current = APP_VERSION.lstrip("v")
+        latest = str(latest_version).lstrip("v")
+
+        if latest == current:
+            messagebox.showinfo("Check for Updates", f"You are running the latest version ({current}).")
+        else:
+            messagebox.showinfo(
+                "Check for Updates",
+                f"A newer version is available: {latest}\n\nCurrent version: {current}\n\nVisit GitHub to download the latest release.",
+            )
 
     def build_summary_cards(self, obj):
         cards_data = []
